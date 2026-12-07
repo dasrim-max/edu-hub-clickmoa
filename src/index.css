@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background-color: #FFF8ED;
+  color: #3A3A3A;
+  font-family: "Noto Sans KR", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  font-weight: 700;
+}
