@@ -22,7 +22,6 @@ supabase/migrations/          DB(표 clickmoa_*, RLS, 차시 시작 함수)
 supabase/tests/               권한 시험(clickmoa_rls_test.sql)
 supabase/functions/clickmoa-student/   학생용 서버 함수(질문 읽기·답 내기)
 preview/                      가짜 서버로 화면 확인(배포 안 함)
-reference/dev-react/          옛 개발판(참고용)
 ```
 
 ## 시험
