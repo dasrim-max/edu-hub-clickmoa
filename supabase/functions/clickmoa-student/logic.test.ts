@@ -140,6 +140,33 @@ test("집계: 주관식은 새 글이 앞, 이름은 켰을 때만", () => {
   const r = aggregate(q, rows);
   assert.deepEqual(r.texts.map((t: { text: string }) => t.text), ["둘째", "첫째"]);
   assert.equal(r.texts[0].who, undefined);
-  assert.equal(aggregate(q, rows, { names: true }).texts[0].who.number, 2);
-  assert.equal(aggregate(q, [{ answer: { text: "x" }, student: null }], { names: true }).texts[0].who, null);
+  assert.equal(aggregate(q, rows, { names: true }).texts[0].who[0].number, 2);
+  assert.deepEqual(aggregate(q, [{ answer: { text: "x" }, student: null }], { names: true }).texts[0].who, [null]);
+});
+
+test("주관식: 같은 글은 묶고 개수·순서(많은 순 → 최근 순)", () => {
+  const q = Q({ type: "open_ended" });
+  const row = (text: unknown, at: string, n = 1) => ({ answer: { text }, created_at: at, student: S(n) });
+  const rows = [
+    row("  급식 최고 ", "2026-12-01T01:00:00Z", 1),
+    row("Hello", "2026-12-01T02:00:00Z", 2),
+    row("급식 최고", "2026-12-01T03:00:00Z", 3),
+    row("hello", "2026-12-01T04:00:00Z", 4),
+    row("HELLO", "2026-12-01T05:00:00Z", 5),
+    row("혼자 쓴 글", "2026-12-01T06:00:00Z", 6),
+    row("   ", "2026-12-01T07:00:00Z", 7),
+    row(42, "2026-12-01T08:00:00Z", 8),
+  ];
+  const r = aggregate(q, rows);
+  assert.equal(r.total, 8);
+  assert.deepEqual(r.texts, [
+    { text: "Hello", count: 3 },
+    { text: "급식 최고", count: 2 },
+    { text: "혼자 쓴 글", count: 1 },
+  ]);
+  const n = aggregate(q, rows, { names: true }).texts;
+  assert.deepEqual(n[0].who.map((w: { number: number }) => w.number), [2, 4, 5]);
+  // 개수가 같으면 최근에 쓴 글이 앞
+  const tie = aggregate(q, [row("먼저", "2026-12-01T01:00:00Z"), row("나중", "2026-12-01T02:00:00Z")]);
+  assert.deepEqual(tie.texts.map((t: { text: string }) => t.text), ["나중", "먼저"]);
 });

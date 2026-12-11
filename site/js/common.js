@@ -4,7 +4,7 @@ export { h };
 
 export const SLUG = "clickmoa";
 export const APP_NAME = "클릭모아";
-export const VERSION = "1.0";   // 선생님이 정할 때만 올려요. initApp({ appVersion }) 로 넘겨 쌤허브 앱 이름표에 보여요
+export const VERSION = "1.1";   // 선생님이 정할 때만 올려요. initApp({ appVersion }) 로 넘겨 쌤허브 앱 이름표에 보여요
 
 /** append/replaceChildren 은 null·false 를 글자로 넣으므로, 빈 값을 걸러서 넣어요 */
 const only = (a) => a.flat().filter((x) => x != null && x !== false && x !== "");

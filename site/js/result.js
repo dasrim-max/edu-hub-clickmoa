@@ -77,8 +77,10 @@ export function renderResult(result, { resolver = null, format = "cloud", big = 
     }
   } else if (result.texts) {                                     // 주관식
     root.append(h("ul", { class: "cm-notes" }, result.texts.map((t, i) => h("li", { class: `cm-note cm-n${i % 4}` },
-      h("span", { class: "cm-note__text", text: t.text }),
-      t.who !== undefined ? h("span", { class: "cm-who", text: whoLabel(t.who, resolver) }) : null))));
+      h("span", { class: "cm-note__row" },
+        h("span", { class: "cm-note__text", text: t.text }),
+        t.count > 1 ? h("span", { class: "ss-badge cm-note__count", text: `${t.count}개`, "aria-label": `같은 답 ${t.count}개` }) : null),
+      whoLine(t.who, resolver)))));
   }
   return root;
 }

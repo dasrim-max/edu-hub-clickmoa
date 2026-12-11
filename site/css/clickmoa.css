@@ -118,6 +118,8 @@ html[data-ss-appbadge] .cm-app { padding-top: calc(max(0px, 10px + var(--cm-menu
 .cm-n1 { background: var(--as-n2, var(--as-card, var(--ap-card))); }
 .cm-n2 { background: var(--as-n3, var(--as-card, var(--ap-card))); }
 .cm-n3 { background: var(--as-n4, var(--as-card, var(--ap-card))); }
+.cm-note__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.cm-note__count { flex: none; }
 .cm-note__text { overflow-wrap: anywhere; white-space: pre-wrap; }
 .cm-result--big .cm-barrow__head { font-size: 24px; }
 .cm-result--big .cm-bar { height: 30px; }
