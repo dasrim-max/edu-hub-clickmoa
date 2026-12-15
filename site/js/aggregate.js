@@ -12,7 +12,7 @@
 //     scale                         scale: { min, max, min_label, max_label, values: [{ value, count, who? }], avg }
 //     ranking                       ranking: [{ id, label, avg, count }]   (avg 가 작은 순서)
 //     word_cloud                    words: [{ word, count, who? }]   (많은 순서, 60개까지)
-//     open_ended                    texts: [{ text, who }]   (새 글이 앞, 200개까지)
+//     open_ended                    texts: [{ text, count, who? }]   (같은 글은 한 줄로 묶음: 많은 순, 같으면 최근 순, 200개까지)
 
 export const MAX_WORDS = 60;
 export const MAX_TEXTS = 200;
@@ -80,9 +80,22 @@ export function aggregate(q, rows, { names = false, correct = false } = {}) {
     }
     out.words = [...map.values()].sort((a, b) => b.count - a.count || a.word.localeCompare(b.word, "ko")).slice(0, MAX_WORDS);
   } else if (q.type === "open_ended") {
-    out.texts = list.filter((r) => typeof r.answer?.text === "string" && r.answer.text)
-      .reverse().slice(0, MAX_TEXTS)
-      .map((r) => ({ text: r.answer.text, who: names ? who(r.student) : undefined }));
+    // 같은 글(앞뒤 공백 없이, 영문 대소문자 구분 없이)은 한 줄로 묶고 개수를 센다. 많은 순 → 같으면 최근에 쓴 순
+    const map = new Map();
+    for (const r of list) {
+      const t = typeof r.answer?.text === "string" ? r.answer.text.trim() : "";
+      if (!t) continue;
+      const k = wordKey(t);
+      const it = map.get(k) || { text: t, count: 0, latest: "", ...(names ? { who: [] } : {}) };
+      it.count += 1;
+      it.latest = String(r.created_at ?? "");
+      if (names) it.who.push(who(r.student));
+      map.set(k, it);
+    }
+    out.texts = [...map.values()]
+      .sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest))
+      .slice(0, MAX_TEXTS)
+      .map(({ latest, ...t }) => t);
   }
   return out;
 }

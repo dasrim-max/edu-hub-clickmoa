@@ -81,7 +81,7 @@ export function fakeAnswers(roundId, qid, n = 4) {
     if (db.responses.some((r) => r.round_id === roundId && r.question_id === qid && r.student_id === s.id)) return;
     let answer;
     if (q.type === "word_cloud") answer = { word: words[i % words.length] };
-    else if (q.type === "open_ended") answer = { text: texts[i % texts.length] };
+    else if (q.type === "open_ended") answer = { text: texts[i % 3] };
     else if (q.type === "scale") answer = { value: 3 + (i % 3) };
     else if (q.type === "ranking") answer = { order: ["o2", "o1", "o3"] };
     else answer = { option_id: q.options[i % q.options.length].id };
